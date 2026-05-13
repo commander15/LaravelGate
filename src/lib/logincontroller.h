@@ -3,21 +3,21 @@
 
 #include <LaravelGate/global.h>
 
-#include <DataGate/abstractlogincontroller.h>
+#include <DataGate/abstractloginmanager.h>
 
 #include <RestLink/api.h>
 
 namespace LaravelGate {
 
-class LARAVELGATE_EXPORT LoginController : public DataGate::AbstractLoginController
+class LARAVELGATE_EXPORT LoginController : public DataGate::AbstractLoginManager
 {
 public:
     explicit LoginController(RestLink::Api *api);
     virtual ~LoginController() = default;
 
 protected:
-    void attemptLogIn(const DataGate::LoginQuery &query, const DataGate::DataQueryResponseCallback &callback) override;
-    void attemptLogOut(const DataGate::LoginQuery &query, const DataGate::DataQueryResponseCallback &callback) override;
+    void attemptLogIn(const DataGate::LoginRequest &query, const DataGate::DataResponseCallback &callback) override;
+    void attemptLogOut(const DataGate::LoginRequest &query, const DataGate::DataResponseCallback &callback) override;
 
 private:
     RestLink::Api *m_api;

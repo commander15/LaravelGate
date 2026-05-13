@@ -4,7 +4,7 @@
 #include <LaravelGate/datacontroller.h>
 
 #include <DataGate/authenticator.h>
-#include <DataGate/dataquery.h>
+#include <DataGate/datarequest.h>
 #include <DataGate/dataresponse.h>
 
 #include <Jsoner/object.h>
@@ -23,7 +23,7 @@ LoginController::LoginController(RestLink::Api *api)
 {
 }
 
-void LoginController::attemptLogIn(const DataGate::LoginQuery &query, const DataGate::DataQueryResponseCallback &callback)
+void LoginController::attemptLogIn(const DataGate::LoginRequest &query, const DataGate::DataResponseCallback &callback)
 {
     RestLink::Request request("/user/login");
 
@@ -45,7 +45,7 @@ void LoginController::attemptLogIn(const DataGate::LoginQuery &query, const Data
     });
 }
 
-void LoginController::attemptLogOut(const DataGate::LoginQuery &query, const DataGate::DataQueryResponseCallback &callback)
+void LoginController::attemptLogOut(const DataGate::LoginRequest &query, const DataGate::DataResponseCallback &callback)
 {
     RestLink::Request request("/user/logout");
 

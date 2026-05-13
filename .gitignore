@@ -1,5 +1,6 @@
 # User files
 CMakeLists.txt.user*
+.qtcreator
 
 # Build dir
 build/

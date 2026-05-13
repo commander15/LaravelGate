@@ -2,16 +2,17 @@ cmake_minimum_required(VERSION 3.30)
 
 project(LaravelGate
     DESCRIPTION "Laravel data handling toolkit for Qt"
-    VERSION     "1.0.0"
+    VERSION     "1.1.0"
     LANGUAGES   CXX C
 )
 
 # Project settings
 
-option(LARAVELGATE_BUILD_TESTS        OFF "Build LaravelGate tests")
-option(LARAVELGATE_BUILD_DOCS         OFF "Build LaravelGate documentation")
-option(LARAVELGATE_BUILD_TRANSLATIONS OFF "Build LaravelGate translations")
-option(LARAVELGATE_BUILD_EXAMPLES     OFF "Build LaravelGate Examples")
+option(LARAVELGATE_BUILD_TESTS        "Build LaravelGate tests"         OFF)
+option(LARAVELGATE_BUILD_DOCS         "Build LaravelGate documentation" OFF)
+option(LARAVELGATE_BUILD_TRANSLATIONS "Build LaravelGate translations"  OFF)
+option(LARAVELGATE_BUILD_EXAMPLES     "Build LaravelGate Examples"      OFF)
+option(LARAVELGATE_INSTALL            "Install Laravel Gate"            ON)
 
 set(LARAVELGATE_LOCALES en fr)
 
@@ -60,9 +61,25 @@ qt_policy(SET QTP0002 NEW)
 qt_policy(SET QTP0003 NEW)
 
 # Other dependencies
-find_package(DataGate REQUIRED)
-find_package(Jsoner REQUIRED)
+include(FetchContent)
 find_package(RestLink REQUIRED)
+
+FetchContent_Declare(
+    DataGate
+    GIT_REPOSITORY "https://github.com/commander15/DataGate.git"
+    GIT_TAG "v3.0.1"
+    FIND_PACKAGE_ARGS 3.0.1 NAMES DataGate
+)
+
+FetchContent_MakeAvailable(DataGate)
+
+if (NOT TARGET DataGate::DataGate)
+    if (TARGET DataGate)
+        add_library(DataGate::DataGate ALIAS DataGate)
+    else()
+        message(FATAL_ERROR "LaravelGate: can't find/fetch DataGate")
+    endif()
+endif()
 
 # Project directories
 

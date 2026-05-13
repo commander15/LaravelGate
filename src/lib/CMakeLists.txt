@@ -42,13 +42,15 @@ target_compile_definitions(LaravelGate
 
 target_link_libraries(LaravelGate PUBLIC DataGate::DataGate Jsoner::Jsoner RestLink::RestLink)
 
-install(TARGETS LaravelGate
-    EXPORT LaravelGateTargets
-    ARCHIVE        DESTINATION lib
-    LIBRARY        DESTINATION lib
-    RUNTIME        DESTINATION bin
-    PUBLIC_HEADER  DESTINATION include/LaravelGate
-    #PRIVATE_HEADER DESTINATION include/LaravelGate/private
-)
-
 generate_target_headers(LaravelGate FOLDER LaravelGate)
+
+if (LARAVELGATE_INSTALL)
+    install(TARGETS LaravelGate
+        EXPORT LaravelGateTargets
+        ARCHIVE        DESTINATION lib
+        LIBRARY        DESTINATION lib
+        RUNTIME        DESTINATION bin
+        PUBLIC_HEADER  DESTINATION include/LaravelGate
+        PRIVATE_HEADER DESTINATION include/LaravelGate/private
+    )
+endif()

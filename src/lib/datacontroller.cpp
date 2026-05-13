@@ -1,6 +1,6 @@
 #include "datacontroller.h"
 
-#include <DataGate/dataquery.h>
+#include <DataGate/datarequest.h>
 #include <DataGate/dataresponse.h>
 
 #include <Jsoner/object.h>
@@ -19,17 +19,17 @@ DataController::DataController(RestLink::Api *api)
 {
 }
 
-void DataController::registerResponse(RestLink::Response *response, const RestLink::ApiRunCallback &callback, const DataGate::DataQueryProgressCallback &onProgress)
+void DataController::registerResponse(RestLink::Response *response, const RestLink::ApiRunCallback &callback, const DataGate::DataRequestCallback &onProgress)
 {
     QObject::connect(response, &RestLink::Response::downloadProgress, response, onProgress);
     QObject::connect(response, &RestLink::Response::finished, response, [callback, response] { callback(response); });
     QObject::connect(response, &RestLink::Response::finished, response, &QObject::deleteLater);
 }
 
-void DataController::fetchSomeSearchSuggestions(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::fetchSomeSearchSuggestions(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     RestLink::Request request(endpoint(query) + "/search/suggestions");
-    request.addQueryParameter("query", query.string());
+    request.addQueryParameter("query", query.query());
 
     auto processing = [=](RestLink::Response *response) {
         DataGate::DataResponse res;
@@ -42,15 +42,15 @@ void DataController::fetchSomeSearchSuggestions(const DataGate::DataQuery &query
     registerResponse(response, processing, onProgress);
 }
 
-void DataController::fetchManyObjects(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::fetchManyObjects(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     RestLink::Request request(endpoint(query));
 
-    const QString queryString = query.string();
+    const QString queryString = query.query();
     if (queryString.size() > 0)
         request.addQueryParameter("query", queryString);
 
-    const QVariantHash filters = query.filters();
+    const QVariantMap filters = query.filters();
     const QStringList filterNames = filters.keys();
     for (const QString &filterName : filterNames)
         request.addQueryParameter(filterName, filters.value(filterName));
@@ -112,7 +112,7 @@ void DataController::fetchManyObjects(const DataGate::DataQuery &query, const Da
     registerResponse(response, processing, onProgress);
 }
 
-void DataController::fetchOneObject(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::fetchOneObject(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     RestLink::Request request(endpoint(query) + '/' + query.object().string("id"));
 
@@ -127,7 +127,7 @@ void DataController::fetchOneObject(const DataGate::DataQuery &query, const Data
     registerResponse(response, processing, onProgress);
 }
 
-void DataController::addOneObject(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::addOneObject(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     RestLink::Request request(endpoint(query));
 
@@ -142,7 +142,7 @@ void DataController::addOneObject(const DataGate::DataQuery &query, const DataGa
     registerResponse(response, processing, onProgress);
 }
 
-void DataController::editOneObject(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::editOneObject(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     RestLink::Request request(endpoint(query) + '/' + query.object().string("id"));
 
@@ -157,7 +157,7 @@ void DataController::editOneObject(const DataGate::DataQuery &query, const DataG
     registerResponse(response, processing, onProgress);
 }
 
-void DataController::deleteManyObjects(const DataGate::DataQuery &query, const DataGate::DataQueryProgressCallback &onProgress, const DataGate::DataQueryResponseCallback &onResponse)
+void DataController::deleteManyObjects(const DataGate::DataRequest &query, const DataGate::DataRequestCallback &onProgress, const DataGate::DataResponseCallback &onResponse)
 {
     bool single = query.array().count() == 1;
 
@@ -186,7 +186,7 @@ void DataController::deleteManyObjects(const DataGate::DataQuery &query, const D
     registerResponse(response, processing, onProgress);
 }
 
-QString DataController::endpoint(const DataGate::DataQuery &query)
+QString DataController::endpoint(const DataGate::DataRequest &query)
 {
     return query.parameter("endpoint").toString();
 }
